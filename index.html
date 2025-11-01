@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المنتجات</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="shortcut icon" href="./logo-512.png" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+    <!-- Login Screen (Initially Visible) -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-form">
+            <h2>تسجيل الدخول للإدارة</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">البريد الإلكتروني</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit">تسجيل الدخول</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App (Initially Hidden) -->
+    <div id="app" style="display: none;">
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">إدارة المتجر</div>
+                    <ul class="nav-links">
+                        <li><a href="#" class="nav-link active" data-tab="dashboard">لوحة التحكم</a></li>
+                        <li><a href="#" class="nav-link" data-tab="categories">الفئات</a></li>
+                        <li><a href="#" class="nav-link" data-tab="products">المنتجات</a></li>
+                        <li><a href="#" class="nav-link" data-tab="brands">الماركات</a></li>
+                        <li><a href="#" class="nav-link" data-tab="exchange">سعر الدولار</a></li>
+                        <li><a href="#" id="logoutBtn">تسجيل الخروج</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <div class="container">
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content active">
+                    <h2 class="section-title">لوحة التحكم</h2>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3 id="categoriesCount">0</h3>
+                            <p>الفئات</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="productsCount">0</h3>
+                            <p>المنتجات</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="brandsCount">0</h3>
+                            <p>الماركات</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3 id="exchangeRate">0</h3>
+                            <p>سعر الدولار</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title">البحث في المنتجات</h3>
+                        <div class="search-container">
+                            <div class="search-box">
+                                <input type="text" id="searchInput" placeholder="ابحث عن منتج أو ماركة...">
+                                <button id="searchBtn">بحث</button>
+                            </div>
+                        </div>
+                        <div id="searchResults"></div>
+                    </div>
+                </div>
+
+                <!-- Categories Tab -->
+                <div id="categories" class="tab-content">
+                    <h2 class="section-title">إدارة الفئات</h2>
+                    
+                    <div class="card">
+                        <h3>إضافة فئة جديدة</h3>
+                        <form id="categoryForm">
+                            <div class="form-group">
+                                <label for="categoryName">اسم الفئة</label>
+                                <input type="text" id="categoryName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="categoryDescription">وصف الفئة</label>
+                                <textarea id="categoryDescription" rows="3"></textarea>
+                            </div>
+                            <button type="submit">إضافة الفئة</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>الفئات الحالية</h3>
+                        <div id="categoriesList" class="loading">
+                            <div class="spinner"></div>
+                            <p>جاري تحميل الفئات...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Tab -->
+                <div id="products" class="tab-content">
+                    <h2 class="section-title">إدارة المنتجات</h2>
+                    
+                    <div class="card">
+                        <h3>إضافة منتج جديد</h3>
+                        <form id="productForm">
+                            <div class="form-group">
+                                <label for="productCategory">الفئة</label>
+                                <select id="productCategory" required>
+                                    <option value="">اختر الفئة</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="productName">اسم المنتج</label>
+                                <input type="text" id="productName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="productDescription">وصف المنتج</label>
+                                <textarea id="productDescription" rows="3"></textarea>
+                            </div>
+                            <!-- <div class="form-group">
+                                <label for="productImage">رابط الصورة</label>
+                                <input type="url" id="productImage">
+                            </div> -->
+                            <button type="submit">إضافة المنتج</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>المنتجات الحالية</h3>
+                        <div id="productsList" class="loading">
+                            <div class="spinner"></div>
+                            <p>جاري تحميل المنتجات...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brands Tab -->
+                <div id="brands" class="tab-content">
+                    <h2 class="section-title">إدارة الماركات</h2>
+                    
+                    <div class="card">
+                        <h3>إضافة ماركة جديدة</h3>
+                        <form id="brandForm">
+                            <div class="form-group">
+                                <label for="brandProduct">المنتج</label>
+                                <select id="brandProduct" required>
+                                    <option value="">اختر المنتج</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="brandName">اسم الماركة</label>
+                                <input type="text" id="brandName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="brandPrice">السعر بالدولار</label>
+                                <input type="number" id="brandPrice" step="0.01" required>
+                            </div>
+                            <!--  <div class="form-group">
+                                <label for="brandImage">رابط الصورة</label>
+                                <input type="url" id="brandImage">
+                            </div> -->
+                            <button type="submit">إضافة الماركة</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>الماركات الحالية</h3>
+                        <div id="brandsList" class="loading">
+                            <div class="spinner"></div>
+                            <p>جاري تحميل الماركات...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exchange Rate Tab -->
+                <div id="exchange" class="tab-content">
+                    <h2 class="section-title">إدارة سعر الدولار</h2>
+                    
+                    <div class="card">
+                        <h3>سعر الدولار الحالي</h3>
+                        <div id="currentRate" class="loading">
+                            <div class="spinner"></div>
+                            <p>جاري تحميل سعر الدولار...</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>تحديث سعر الدولار</h3>
+                        <form id="exchangeForm">
+                            <div class="form-group">
+                                <label for="exchangeRateInput">سعر الدولار (ليرة سورية)</label>
+                                <input type="number" id="exchangeRateInput" step="0.01" required>
+                            </div>
+                            <!-- <div class="form-group">
+                                <label for="exchangeDate">تاريخ السريان</label>
+                                <input type="date" id="exchangeDate" required>
+                            </div> -->
+                            <button type="submit">تحديث السعر</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>سجل أسعار الدولار</h3>
+                        <div id="ratesHistory" class="loading">
+                            <div class="spinner"></div>
+                            <p>جاري تحميل السجل...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <div class="container">
+                <p>© 2025 إدارة المتجر - جميع الحقوق محفوظة</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification Element -->
+    <div id="notification" class="notification"></div>
+
+    <script src="./reg.js"></script>
+    <script src="./index.js"></script>
+</body>
+</html>

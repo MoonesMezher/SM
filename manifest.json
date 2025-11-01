@@ -1,0 +1,24 @@
+{
+    "name": "إدارة المنتجات",
+    "short_name": "إدارة المنتجات",
+    "description": "تطبيق ويب تقدمي لإدارة المنتجات والفئات والماركات",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#2c3e50",
+    "theme_color": "#3498db",
+    "orientation": "portrait-primary",
+    "lang": "ar",
+    "dir": "rtl",
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
