@@ -1,4 +1,4 @@
-const CACHE_NAME = 'product-admin-v3';
+const CACHE_NAME = 'product-admin-v5';
 const urlsToCache = [
     '/',
     '/index.html',

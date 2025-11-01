@@ -1,6 +1,6 @@
 {
-    "name": "إدارة المنتجات",
-    "short_name": "إدارة المنتجات",
+    "name": "Store Management",
+    "short_name": "SM",
     "description": "تطبيق ويب تقدمي لإدارة المنتجات والفئات والماركات",
     "start_url": "/",
     "display": "standalone",

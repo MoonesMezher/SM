@@ -83,6 +83,9 @@ function setupEventListeners() {
     
     // Search
     document.getElementById('searchBtn').addEventListener('click', handleSearch);
+
+    // Export Brands
+    document.getElementById('exportBrandsBtn').addEventListener('click', exportBrandsToFile);
 }
 
 // Show login screen
@@ -381,13 +384,13 @@ async function handleAddProduct(e) {
     const category_id = document.getElementById('productCategory').value;
     const name = document.getElementById('productName').value;
     const description = document.getElementById('productDescription').value;
-    const image_url = document.getElementById('productImage').value;
+    // const image_url = document.getElementById('productImage').value;
     
     try {
         const { data, error } = await supabase
             .from('products')
             .insert([
-                { category_id, name, description, image_url }
+                { category_id, name, description }
             ])
             .select(`
                 *,
@@ -502,13 +505,13 @@ async function handleAddBrand(e) {
     const product_id = document.getElementById('brandProduct').value;
     const name = document.getElementById('brandName').value;
     const price_in_dollars = parseFloat(document.getElementById('brandPrice').value);
-    const image_url = document.getElementById('brandImage').value;
+    // const image_url = document.getElementById('brandImage').value;
     
     try {
         const { data, error } = await supabase
             .from('brands')
             .insert([
-                { product_id, name, price_in_dollars, image_url }
+                { product_id, name, price_in_dollars }
             ])
             .select(`
                 *,
@@ -719,6 +722,149 @@ function showNotification(message, type = 'info') {
     setTimeout(() => {
         notification.classList.remove('show');
     }, 3000);
+}
+
+// Add this function to handle brand export
+/* async function exportBrandsToFile() {
+    try {
+        // Show loading state
+        const exportBtn = document.getElementById('exportBrandsBtn');
+        const originalText = exportBtn.textContent;
+        exportBtn.textContent = 'جاري التصدير...';
+        exportBtn.disabled = true;
+
+        // Ensure brands are loaded
+        if (brands.length === 0) {
+            await loadBrands();
+        }
+
+        // Create the text content
+        let textContent = `قائمة الماركات - ${new Date().toLocaleDateString('ar-SA')}\n`;
+        textContent += '='.repeat(50) + '\n\n';
+        
+        brands.forEach((brand, index) => {
+            const priceInSYP = currentDollarRate ? (brand.price_in_dollars * currentDollarRate).toFixed(2) : 'غير محسوب';
+            
+            textContent += `الماركة ${index + 1}:\n`;
+            textContent += `  الاسم: ${brand.name}\n`;
+            textContent += `  المنتج: ${brand.products.name}\n`;
+            textContent += `  السعر بالدولار: $${brand.price_in_dollars}\n`;
+            textContent += `  السعر بالليرة: ${priceInSYP} ل.س\n`;
+            textContent += `  تاريخ الإضافة: ${new Date(brand.created_at).toLocaleDateString('ar-SA')}\n`;
+            textContent += '-'.repeat(30) + '\n\n';
+        });
+        
+        textContent += `\nإجمالي عدد الماركات: ${brands.length}\n`;
+        textContent += `سعر الدولار المستخدم: ${currentDollarRate} ل.س`;
+
+        // Create and download the file
+        const blob = new Blob([textContent], { type: 'text/plain; charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `brands_export_${new Date().toISOString().split('T')[0]}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        // Restore button state
+        exportBtn.textContent = originalText;
+        exportBtn.disabled = false;
+
+        showNotification('تم تصدير الماركات بنجاح', 'success');
+    } catch (error) {
+        console.error('Error exporting brands:', error);
+        showNotification('خطأ في تصدير الماركات: ' + error.message, 'error');
+        
+        // Restore button state even on error
+        const exportBtn = document.getElementById('exportBrandsBtn');
+        exportBtn.textContent = 'تصدير الماركات إلى ملف نصي';
+        exportBtn.disabled = false;
+    }
+} */
+
+// Enhanced export function with mobile sharing support
+async function exportBrandsToFile() {
+    try {
+        const exportBtn = document.getElementById('exportBrandsBtn');
+        const originalText = exportBtn.textContent;
+        exportBtn.textContent = 'جاري التصدير...';
+        exportBtn.disabled = true;
+
+        if (brands.length === 0) {
+            await loadBrands();
+        }
+
+        let textContent = `قائمة الماركات - ${new Date().toLocaleDateString('ar-SA')}\n`;
+        textContent += '='.repeat(50) + '\n\n';
+        
+        brands.forEach((brand, index) => {
+            const priceInSYP = currentDollarRate ? (brand.price_in_dollars * currentDollarRate).toFixed(2) : 'غير محسوب';
+            
+            textContent += `الماركة ${index + 1}:\n`;
+            textContent += `  الاسم: ${brand.name}\n`;
+            textContent += `  المنتج: ${brand.products.name}\n`;
+            textContent += `  السعر بالدولار: $${brand.price_in_dollars}\n`;
+            textContent += `  السعر بالليرة: ${priceInSYP} ل.س\n`;
+            textContent += `  تاريخ الإضافة: ${new Date(brand.created_at).toISOString()}\n`;
+            textContent += '-'.repeat(30) + '\n\n';
+        });
+        
+        textContent += `\nإجمالي عدد الماركات: ${brands.length}\n`;
+        textContent += `سعر الدولار المستخدم: ${currentDollarRate} ل.س`;
+
+        // Check if Web Share API is available (for mobile devices)
+        if (navigator.share) {
+            try {
+                const blob = new Blob([textContent], { type: 'text/plain' });
+                const file = new File([blob], `brands_export_${new Date().toISOString().split('T')[0]}.txt`, { 
+                    type: 'text/plain' 
+                });
+                
+                await navigator.share({
+                    files: [file],
+                    title: 'تصدير الماركات',
+                    text: 'ملف تصدير الماركات'
+                });
+                
+                showNotification('تم مشاركة ملف الماركات بنجاح', 'success');
+            } catch (shareError) {
+                // If sharing fails, fall back to download
+                console.log('Sharing failed, falling back to download:', shareError);
+                downloadTextFile(textContent);
+            }
+        } else {
+            // Fallback for browsers that don't support Web Share API
+            downloadTextFile(textContent);
+        }
+
+        exportBtn.textContent = originalText;
+        exportBtn.disabled = false;
+
+    } catch (error) {
+        console.error('Error exporting brands:', error);
+        showNotification('خطأ في تصدير الماركات: ' + error.message, 'error');
+        
+        const exportBtn = document.getElementById('exportBrandsBtn');
+        exportBtn.textContent = 'تصدير الماركات إلى ملف نصي';
+        exportBtn.disabled = false;
+    }
+}
+
+// Helper function for file download
+function downloadTextFile(textContent) {
+    const blob = new Blob([textContent], { type: 'text/plain; charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `brands_export_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showNotification('تم تحميل ملف الماركات بنجاح', 'success');
 }
 
 // Make functions available globally for onclick handlers
